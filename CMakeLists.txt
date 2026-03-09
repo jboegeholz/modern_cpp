@@ -8,20 +8,20 @@ add_subdirectory(external/googletest)
 
 enable_testing()
 
-if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
     message(STATUS "Compiler Clang")
     add_compile_options(-Wall -Wextra -Wpedantic)
     add_compile_options(-stdlib=libc++)
     add_link_options(-stdlib=libc++)
 
-elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+elseif (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     message(STATUS "Compiler GCC")
     add_compile_options(-Wall -Wextra -Wpedantic)
 
-elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+elseif (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
     message(STATUS "Compiler MSVC")
     add_compile_options(/W4 /WX /std:c++23)
-endif()
+endif ()
 
 add_executable(demangling src/05_demangling.cpp)
 add_executable(replace src/08_replace.cpp)
@@ -45,7 +45,7 @@ gtest_discover_tests(test_constexpr)
 
 add_executable(std_print tests/01_test_std_print.cpp)
 target_link_libraries(std_print gtest_main)
-gtest_discover_tests(std_print)
+gtest_discover_tests(std_print DISCOVERY_MODE PRE_TEST EXTRA_ARGS --gtest_catch_exceptions=0)
 
 add_executable(auto_keyword tests/02_test_auto_keyword.cpp)
 target_link_libraries(auto_keyword gtest_main)
