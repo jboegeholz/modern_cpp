@@ -100,3 +100,8 @@ add_executable(test_chrono tests/18_test_chrono.cpp)
 target_link_libraries(test_chrono gtest_main)
 gtest_discover_tests(test_chrono)
 
+add_executable(test_stuff tests/99_test_stuff.cpp)
+target_link_libraries(test_stuff gtest_main)
+gtest_discover_tests(test_stuff)
+
+
