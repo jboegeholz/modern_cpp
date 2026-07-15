@@ -24,6 +24,29 @@ TEST(MyUniquePointer, OldSchoolPointer)
     my_pointer = nullptr;
     EXPECT_EQ(my_pointer, nullptr);
 }
+
+TEST(MyUniquePointer, OldSchoolPointerMemoryAddresses)
+{
+    Vec3D* my_pointer = new Vec3D;
+    EXPECT_NE(my_pointer, nullptr);
+    EXPECT_NE(&my_pointer, nullptr);
+
+
+}
+
+TEST(MyUniquePointer, OldSchoolPointerSize)
+{
+    int * pAge = new int{42};
+
+    EXPECT_EQ(*pAge, 42);
+    EXPECT_EQ(sizeof(int), 4);
+    EXPECT_EQ(sizeof(pAge), 8);
+    EXPECT_EQ(sizeof(&pAge), 8);
+    EXPECT_EQ(sizeof(*pAge), 4);
+    delete pAge;
+    pAge = nullptr;
+    EXPECT_EQ(pAge, nullptr);
+}
 void double_delete()
 {
     auto* my_pointer = new Vec3D;
