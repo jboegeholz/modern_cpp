@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.30)
 project(modern_cpp)
 
-set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 add_subdirectory(external/googletest)
@@ -20,7 +20,7 @@ elseif (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
 
 elseif (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
     message(STATUS "Compiler MSVC")
-    add_compile_options(/W4 /WX /std:c++23)
+    add_compile_options(/W4 /WX /std:c++26preview)
 endif ()
 
 add_executable(demangling src/05_demangling.cpp)
@@ -99,6 +99,11 @@ gtest_discover_tests(test_ctors)
 add_executable(test_chrono tests/18_test_chrono.cpp)
 target_link_libraries(test_chrono gtest_main)
 gtest_discover_tests(test_chrono)
+
+# C++26 Static Reflection (<meta> / P2996) not yet implemented in any compiler
+# add_executable(test_meta tests/20_test_meta.cpp)
+# target_link_libraries(test_meta gtest_main)
+# gtest_discover_tests(test_meta)
 
 add_executable(test_stuff tests/99_test_stuff.cpp)
 target_link_libraries(test_stuff gtest_main)
