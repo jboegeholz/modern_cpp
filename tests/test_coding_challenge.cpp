@@ -11,6 +11,7 @@
 #include <filesystem>
 #include <fstream>
 #include <gtest/gtest.h>
+#include <json.hpp>
 
 TEST(CodingChallenge, TEST_FILE_IO)
 {
@@ -96,7 +97,6 @@ TEST(CodingChallenge, TEST_MEDIAN_EVEN)
 TEST(CodingChallenge, TEST_COMPLETE_SOLUTION)
 {
     const std::string file_path = "../data/data_01.txt";
-    //const std::uintmax_t size = std::filesystem::file_size(file_path);
     std::vector<int> values;
     values.reserve(150);
 
@@ -112,3 +112,16 @@ TEST(CodingChallenge, TEST_COMPLETE_SOLUTION)
     EXPECT_EQ(my_median, 24);
 }
 
+TEST(CodingChallenge, TEST_JSON)
+{
+    nlohmann::json j;
+
+    j["name"] = "Max";
+    j["age"] = 42;
+    j["height"] = 1.82;
+    j["active"] = true;
+
+    std::ofstream file("person.json");
+    file << j.dump(4);
+    
+}

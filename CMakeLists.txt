@@ -111,6 +111,10 @@ gtest_discover_tests(test_stuff)
 
 add_executable(coding_challenge tests/test_coding_challenge.cpp)
 target_link_libraries(coding_challenge gtest_main)
+target_include_directories(coding_challenge
+        PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
 gtest_discover_tests(coding_challenge)
 
 
