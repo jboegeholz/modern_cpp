@@ -123,5 +123,30 @@ TEST(CodingChallenge, TEST_JSON)
 
     std::ofstream file("person.json");
     file << j.dump(4);
-    
+
+}
+
+TEST(JsonTest, WriteAndReadFile)
+{
+    const std::string filename = "test.json";
+
+    nlohmann::json out;
+    out["median"] = 12.5;
+    out["count"] = 150;
+
+    {
+        std::ofstream file(filename);
+        file << out.dump(4);
+    }
+
+    nlohmann::json in;
+    {
+        std::ifstream file(filename);
+        file >> in;
+    }
+
+    EXPECT_DOUBLE_EQ(in["median"], 12.5);
+    EXPECT_EQ(in["count"], 150);
+
+    std::filesystem::remove(filename);
 }
