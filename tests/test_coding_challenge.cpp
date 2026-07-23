@@ -12,7 +12,8 @@
 #include <fstream>
 #include <gtest/gtest.h>
 
-TEST(CodingChallenge, TEST_FILE_IO) {
+TEST(CodingChallenge, TEST_FILE_IO)
+{
     const std::string file_path = "../data/data_01.txt";
     std::string line;
     std::ifstream my_file(file_path);
@@ -20,13 +21,15 @@ TEST(CodingChallenge, TEST_FILE_IO) {
     EXPECT_EQ(line, "Value001: -181");
 }
 
-TEST(CodingChallenge, TEST_FILE_LENGTH) {
+TEST(CodingChallenge, TEST_FILE_LENGTH)
+{
     const std::string file_path = "../data/data_01.txt";
     const std::uintmax_t size = std::filesystem::file_size(file_path);
     EXPECT_EQ(size, 2248);
 }
 
-TEST(CodingChallenge, TEST_FILE_TO_VECTOR) {
+TEST(CodingChallenge, TEST_FILE_TO_VECTOR)
+{
     const std::string file_path = "../data/data_01.txt";
     const std::uintmax_t size = std::filesystem::file_size(file_path);
     std::vector<std::string> file_content;
@@ -40,7 +43,8 @@ TEST(CodingChallenge, TEST_FILE_TO_VECTOR) {
     EXPECT_EQ(file_content.at(0), "Value001: -181");
 }
 
-TEST(CodingChallenge, TEST_FILE_TO_VECTOR_CONVERT) {
+TEST(CodingChallenge, TEST_FILE_TO_VECTOR_CONVERT)
+{
     const std::string file_path = "../data/data_01.txt";
     const std::uintmax_t size = std::filesystem::file_size(file_path);
     std::vector<int> values;
@@ -55,3 +59,56 @@ TEST(CodingChallenge, TEST_FILE_TO_VECTOR_CONVERT) {
     }
     EXPECT_EQ(values.at(0), -181);
 }
+
+TEST(CodingChallenge, TEST_SORT)
+{
+    std::vector<int> my_vec{3, 2, 1};
+    std::sort(my_vec.begin(), my_vec.end());
+    EXPECT_EQ(my_vec.at(0), 1);
+    EXPECT_EQ(my_vec.at(1), 2);
+    EXPECT_EQ(my_vec.at(2), 3);
+}
+
+double median(std::vector<int> values)
+{
+    if (values.empty())
+        throw std::invalid_argument("empty vector");
+
+    if (const auto n = values.size(); n % 2 == 0)
+        return (values[n/2 - 1] + values[n/2]) / 2.0;
+    else
+        return values[n/2];
+}
+
+TEST(CodingChallenge, TEST_MEDIAN_ODD)
+{
+    std::vector<int> my_vec{1, 2, 3};
+    const double my_median = median(my_vec);
+    EXPECT_EQ(my_median, 2);
+}
+
+TEST(CodingChallenge, TEST_MEDIAN_EVEN)
+{
+    const std::vector<int> my_vec{1, 2, 3, 4};
+    const double my_median = median(my_vec);
+    EXPECT_EQ(my_median, 2.5);
+}
+TEST(CodingChallenge, TEST_COMPLETE_SOLUTION)
+{
+    const std::string file_path = "../data/data_01.txt";
+    //const std::uintmax_t size = std::filesystem::file_size(file_path);
+    std::vector<int> values;
+    values.reserve(150);
+
+    std::string line;
+    std::ifstream my_file(file_path);
+    while (std::getline(my_file, line))
+    {
+        std::string value = line.substr(9);
+        values.push_back(strtol(value.c_str(), nullptr, 10));
+    }
+    std::sort(values.begin(), values.end());
+    const double my_median = median(values);
+    EXPECT_EQ(my_median, 24);
+}
+
