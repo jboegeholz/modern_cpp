@@ -39,3 +39,19 @@ TEST(CodingChallenge, TEST_FILE_TO_VECTOR) {
     }
     EXPECT_EQ(file_content.at(0), "Value001: -181");
 }
+
+TEST(CodingChallenge, TEST_FILE_TO_VECTOR_CONVERT) {
+    const std::string file_path = "../data/data_01.txt";
+    const std::uintmax_t size = std::filesystem::file_size(file_path);
+    std::vector<int> values;
+    values.reserve(size);
+
+    std::string line;
+    std::ifstream my_file(file_path);
+    while (std::getline(my_file, line))
+    {
+        std::string value = line.substr(9);
+        values.push_back(strtol(value.c_str(), nullptr, 10));
+    }
+    EXPECT_EQ(values.at(0), -181);
+}
