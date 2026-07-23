@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.30)
 project(modern_cpp)
 
-set(CMAKE_CXX_STANDARD 26)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 add_subdirectory(external/googletest)
@@ -108,5 +108,9 @@ gtest_discover_tests(test_chrono)
 add_executable(test_stuff tests/99_test_stuff.cpp)
 target_link_libraries(test_stuff gtest_main)
 gtest_discover_tests(test_stuff)
+
+add_executable(coding_challenge tests/test_coding_challenge.cpp)
+target_link_libraries(coding_challenge gtest_main)
+gtest_discover_tests(coding_challenge)
 
 
