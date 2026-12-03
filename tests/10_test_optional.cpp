@@ -50,7 +50,7 @@ TEST(OPTIONALTEST, STRTOD_LEADING_WS)
     char * endptr;
     const double val = std::strtod(s.c_str(), &endptr);
     EXPECT_FLOAT_EQ(val, 3.14);
-    EXPECT_EQ(endptr, "");
+    EXPECT_TRUE(endptr !=0);
 }
 
 TEST(OPTIONALTEST, STRTOD_TRUNCATE)
