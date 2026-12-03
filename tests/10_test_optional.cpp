@@ -2,7 +2,7 @@
 #include <iostream>
 #include <string>
 #include <optional>
-#include <errno.h>
+#include <cerrno>
 #include <cstdlib>
 #include <gtest/gtest.h>
 
@@ -66,17 +66,23 @@ std::optional<double> to_double(std::string_view s) {
     double value{};
     auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), value);
     if (ec != std::errc{} || ptr != s.data() + s.size())
-        return std::nullopt;            // Parse-Fehler, Out-of-Range or excess chars
+        return std::nullopt;            // Parse error, Out-of-Range or excess chars
     return value;
 }
 
 TEST(OPTIONALTEST, FROMCHARS_WITH_OPTIONAL)
 {
     const std::string s = "3.14";
-    auto result  = to_double(s);
+    const auto result  = to_double(s);
     EXPECT_TRUE(result);
     EXPECT_FLOAT_EQ(result.value(), 3.14);
+}
 
+TEST(OPTIONALTEST, FROMCHARS_WITH_OPTIONAL_INVALID)
+{
+    const std::string s = "abc";
+    const auto result  = to_double(s);
+    EXPECT_FALSE(result);
 }
 std::expected<int, std::string> divide(const int dividend, const int divisor)
 {
