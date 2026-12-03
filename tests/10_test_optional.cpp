@@ -4,11 +4,19 @@
 #include <optional>
 #include <cerrno>
 #include <cstdlib>
+#include <math.h>
 #include <gtest/gtest.h>
 
 TEST(OPTIONALTEST, ATOF)
 {
     const std::string s = "42.75";
+    const double val = std::atof(s.c_str());
+    EXPECT_FLOAT_EQ(val, 42.75);
+}
+
+TEST(OPTIONALTEST, ATOF_LEADING_WS)
+{
+    const std::string s = " 42.75";
     const double val = std::atof(s.c_str());
     EXPECT_FLOAT_EQ(val, 42.75);
 }
@@ -30,18 +38,46 @@ TEST(OPTIONALTEST, ATOF_TRUNCATE)
 TEST(OPTIONALTEST, STRTOD)
 {
     const std::string s = "3.14";
-    const double val = std::strtod(s.c_str(), nullptr);
+    char * endptr;
+    const double val = std::strtod(s.c_str(), &endptr);
     EXPECT_FLOAT_EQ(val, 3.14);
+    EXPECT_EQ(endptr, "");
+}
+
+TEST(OPTIONALTEST, STRTOD_LEADING_WS)
+{
+    const std::string s = " 3.14";
+    char * endptr;
+    const double val = std::strtod(s.c_str(), &endptr);
+    EXPECT_FLOAT_EQ(val, 3.14);
+    EXPECT_EQ(endptr, "");
+}
+
+TEST(OPTIONALTEST, STRTOD_TRUNCATE)
+{
+    const std::string s = "3,14";
+    char * endptr;
+    const double val = std::strtod(s.c_str(), &endptr);
+    EXPECT_FLOAT_EQ(val, 3);
+    EXPECT_NE(endptr, "");
 }
 
 TEST(OPTIONALTEST, STRTOD_INVALID)
 {
     const std::string s = "abc";
+    char * endptr;
+    errno = 0;
+    const double val = std::strtod(s.c_str(), &endptr);
+    EXPECT_EQ(errno, 0);
+    EXPECT_TRUE(endptr == s);
+}
+TEST(OPTIONALTEST, STRTOD_HUGE_VAL)
+{
+    const std::string s = "1e500";
     errno = 0;
     char * endptr;
-    const double val = std::strtod(s.c_str(), &endptr);
-
-    EXPECT_EQ(endptr, s);
+    std::strtod(s.c_str(), &endptr);
+    EXPECT_EQ(errno, ERANGE);
 }
 
 TEST(OPTIONALTEST, FROMCHARS)
@@ -62,7 +98,8 @@ TEST(OPTIONALTEST, FROMCHARS_INVALID)
     EXPECT_FLOAT_EQ(result, 0.0);
 
 }
-std::optional<double> to_double(std::string_view s) {
+
+static std::optional<double> to_double(std::string_view s) {
     double value{};
     auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), value);
     if (ec != std::errc{} || ptr != s.data() + s.size())
