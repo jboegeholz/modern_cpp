@@ -2,33 +2,82 @@
 #include <iostream>
 #include <string>
 #include <optional>
+#include <errno.h>
+#include <cstdlib>
 #include <gtest/gtest.h>
-std::optional<int> asInt(const std::string& s) // returns int or "no int"
+
+TEST(OPTIONALTEST, ATOF)
 {
-    try {
-        return std::stoi(s);
-    }
-    catch (...) {
-        return {};  // return std::nullopt;
-    }
+    const std::string s = "42.75";
+    const double val = std::atof(s.c_str());
+    EXPECT_FLOAT_EQ(val, 42.75);
 }
 
-TEST(OptionalTest, StdPrintExtrapolation) {
-    testing::internal::CaptureStdout();
-
-    for (const auto s : {"42", " 077", "hello", "0x33"} ) {
-        if (std::optional<int> oi = asInt(s)) {
-            std::cout << "convert '" << s << "' to int: " << *oi << "\n"; // int
-        }
-        else {
-            std::cout << "can't convert '" << s << "' to int\n"; // "no int"
-        }
-    }
-
-    const std::string output = testing::internal::GetCapturedStdout();
-    EXPECT_EQ(output, "convert '42' to int: 42\nconvert ' 077' to int: 77\ncan't convert 'hello' to int\nconvert '0x33' to int: 0\n");
+TEST(OPTIONALTEST, ATOF_NO_NUMBER)
+{
+    const std::string s = "abc";
+    const double val = std::atof(s.c_str());
+    EXPECT_FLOAT_EQ(val, 0.0);
 }
 
+TEST(OPTIONALTEST, ATOF_TRUNCATE)
+{
+    const std::string s = "3,14";
+    const double val = std::atof(s.c_str());
+    EXPECT_FLOAT_EQ(val, 3.0);
+}
+
+TEST(OPTIONALTEST, STRTOD)
+{
+    const std::string s = "3.14";
+    const double val = std::strtod(s.c_str(), nullptr);
+    EXPECT_FLOAT_EQ(val, 3.14);
+}
+
+TEST(OPTIONALTEST, STRTOD_INVALID)
+{
+    const std::string s = "abc";
+    errno = 0;
+    char * endptr;
+    const double val = std::strtod(s.c_str(), &endptr);
+
+    EXPECT_EQ(endptr, s);
+}
+
+TEST(OPTIONALTEST, FROMCHARS)
+{
+    const std::string s = "3,14";
+    double result{};
+    auto [ptr, ec]  = std::from_chars(s.data(), s.data() + s.size(), result);
+    EXPECT_TRUE(ec == std::errc());
+    EXPECT_FLOAT_EQ(result, 3.0);
+}
+
+TEST(OPTIONALTEST, FROMCHARS_INVALID)
+{
+    const std::string s = "abs";
+    double result{};
+    auto [ptr, ec]  = std::from_chars(s.data(), s.data() + s.size(), result);
+    EXPECT_TRUE(ec == std::errc::invalid_argument);
+    EXPECT_FLOAT_EQ(result, 0.0);
+
+}
+std::optional<double> to_double(std::string_view s) {
+    double value{};
+    auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), value);
+    if (ec != std::errc{} || ptr != s.data() + s.size())
+        return std::nullopt;            // Parse-Fehler, Out-of-Range or excess chars
+    return value;
+}
+
+TEST(OPTIONALTEST, FROMCHARS_WITH_OPTIONAL)
+{
+    const std::string s = "3.14";
+    auto result  = to_double(s);
+    EXPECT_TRUE(result);
+    EXPECT_FLOAT_EQ(result.value(), 3.14);
+
+}
 std::expected<int, std::string> divide(const int dividend, const int divisor)
 {
     if (divisor == 0) {
