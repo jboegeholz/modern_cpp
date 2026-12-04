@@ -94,11 +94,12 @@ TEST(Strtod, StrtodHugeVal)
 
 TEST(FromChars, FromChars)
 {
-    const std::string s = "3,14";
+    const std::string s = "3.14";
     double result{};
     auto [ptr, ec]  = std::from_chars(s.data(), s.data() + s.size(), result);
     EXPECT_TRUE(ec == std::errc());
-    EXPECT_FLOAT_EQ(result, 3.0);
+    EXPECT_FLOAT_EQ(result, 3.14);
+    EXPECT_STREQ(ptr, "");
 }
 
 TEST(FromChars, FromCharsNoNumber)
@@ -108,6 +109,7 @@ TEST(FromChars, FromCharsNoNumber)
     auto [ptr, ec]  = std::from_chars(s.data(), s.data() + s.size(), result);
     EXPECT_TRUE(ec == std::errc::invalid_argument);
     EXPECT_FLOAT_EQ(result, 0.0);
+    EXPECT_STREQ(ptr, "abc");
 
 }
 TEST(OptionalTest, OptionalTestValid)
