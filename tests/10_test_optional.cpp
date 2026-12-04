@@ -2,6 +2,8 @@
 #include <iostream>
 #include <string>
 #include <optional>
+#include <expected>
+#include <charconv>
 #include <cerrno>
 #include <cstdlib>
 #include <gtest/gtest.h>
@@ -98,7 +100,7 @@ TEST(FromChars, FromChars)
     double result{};
     auto [ptr, ec]  = std::from_chars(s.data(), s.data() + s.size(), result);
     EXPECT_TRUE(ec == std::errc());
-    EXPECT_FLOAT_EQ(result, 3.14);
+    EXPECT_DOUBLE_EQ(result, 3.14);
     EXPECT_STREQ(ptr, "");
 }
 
@@ -108,7 +110,7 @@ TEST(FromChars, FromCharsNoNumber)
     double result{};
     auto [ptr, ec]  = std::from_chars(s.data(), s.data() + s.size(), result);
     EXPECT_TRUE(ec == std::errc::invalid_argument);
-    EXPECT_FLOAT_EQ(result, 0.0);
+    EXPECT_DOUBLE_EQ(result, 0.0);
     EXPECT_STREQ(ptr, "abc");
 
 }
@@ -116,7 +118,7 @@ TEST(OptionalTest, OptionalTestValid)
 {
     const std::optional<double> result = 42.0;
     EXPECT_TRUE(result);
-    EXPECT_FLOAT_EQ(result.value(), 42.0);
+    EXPECT_DOUBLE_EQ(result.value(), 42.0);
 }
 
 TEST(OptionalTest, OptionalTestInvalid)
@@ -137,7 +139,7 @@ TEST(OptionalTest, FromcharsWithOptional)
     const std::string s = "3.14";
     const auto result  = to_double(s);
     EXPECT_TRUE(result);
-    EXPECT_FLOAT_EQ(result.value(), 3.14);
+    EXPECT_DOUBLE_EQ(result.value(), 3.14);
 }
 
 TEST(OptionalTest, FromcharsWithOptionalInvalid)
@@ -146,18 +148,20 @@ TEST(OptionalTest, FromcharsWithOptionalInvalid)
     const auto result  = to_double(s);
     EXPECT_FALSE(result);
 }
-std::expected<int, std::string> divide(const int dividend, const int divisor)
+std::expected<double, std::string> to_double_exp(const std::string_view s)
 {
-    if (divisor == 0) {
-        return std::unexpected("Division by zero is not allowed.");
-    }
-    return dividend / divisor;
+    double value{};
+    auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), value);
+    if (ec != std::errc{} || ptr != s.data() + s.size())
+        return std::unexpected("Could not convert string to double");            // Parse err
+    return value;
 }
 TEST(ExpectedTest, ExpectedTest)
 {
-    const auto result = divide(10, 2);
-    EXPECT_EQ(5, result.value());
-    const auto result2 = divide(10, 0);
-    EXPECT_EQ(result2, std::unexpected("Division by zero is not allowed."));
+    auto result = to_double_exp("3.14");
+    ASSERT_TRUE(result.has_value());
+    EXPECT_FLOAT_EQ(result.value(), 3.14);
+    auto result2 = to_double_exp("abc");
+    EXPECT_EQ(result2.error(), "Could not convert string to double");
 }
 
