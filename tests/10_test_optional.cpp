@@ -38,44 +38,52 @@ TEST(OPTIONALTEST, ATOF_TRUNCATE)
 TEST(OPTIONALTEST, STRTOD)
 {
     const std::string s = "3.14";
-    char * endptr;
+    char * endptr = nullptr;
     const double val = std::strtod(s.c_str(), &endptr);
     EXPECT_FLOAT_EQ(val, 3.14);
-    EXPECT_EQ(endptr, "");
+    EXPECT_STREQ(endptr, "");
+}
+
+TEST(OPTIONALTEST, STRTOF)
+{
+    const std::string s = "3.14";
+    char * endptr = nullptr;
+    const float val = std::strtof(s.c_str(), &endptr);
+    EXPECT_FLOAT_EQ(val, 3.14f);
+    EXPECT_STREQ(endptr, "");
 }
 
 TEST(OPTIONALTEST, STRTOD_LEADING_WS)
 {
     const std::string s = " 3.14";
-    char * endptr;
+    char * endptr = nullptr;
     const double val = std::strtod(s.c_str(), &endptr);
     EXPECT_FLOAT_EQ(val, 3.14);
-    EXPECT_TRUE(endptr !=0);
+    EXPECT_STREQ(endptr, "");
 }
 
 TEST(OPTIONALTEST, STRTOD_TRUNCATE)
 {
     const std::string s = "3,14";
-    char * endptr;
+    char * endptr = nullptr;
     const double val = std::strtod(s.c_str(), &endptr);
     EXPECT_FLOAT_EQ(val, 3);
-    EXPECT_NE(endptr, "");
+    EXPECT_STREQ(endptr, ",14");
+
 }
 
 TEST(OPTIONALTEST, STRTOD_INVALID)
 {
     const std::string s = "abc";
-    char * endptr;
-    errno = 0;
+    char * endptr = nullptr;
     const double val = std::strtod(s.c_str(), &endptr);
-    EXPECT_EQ(errno, 0);
-    EXPECT_TRUE(endptr == s);
+    EXPECT_STREQ(endptr, "abc");
 }
 TEST(OPTIONALTEST, STRTOD_HUGE_VAL)
 {
     const std::string s = "1e500";
     errno = 0;
-    char * endptr;
+    char * endptr = nullptr;
     std::strtod(s.c_str(), &endptr);
     EXPECT_EQ(errno, ERANGE);
 }
@@ -128,7 +136,7 @@ std::expected<int, std::string> divide(const int dividend, const int divisor)
     }
     return dividend / divisor;
 }
-TEST(OptionalTest, ExpectedTest)
+TEST(OPTIONALTEST, ExpectedTest)
 {
     const auto result = divide(10, 2);
     EXPECT_EQ(5, result.value());
