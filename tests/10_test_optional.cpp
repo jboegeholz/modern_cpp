@@ -4,38 +4,40 @@
 #include <optional>
 #include <cerrno>
 #include <cstdlib>
-#include <math.h>
 #include <gtest/gtest.h>
 
-TEST(OPTIONALTEST, ATOF)
+TEST(AtofTest, Atof)
 {
     const std::string s = "42.75";
     const double val = std::atof(s.c_str());
     EXPECT_FLOAT_EQ(val, 42.75);
 }
 
-TEST(OPTIONALTEST, ATOF_LEADING_WS)
-{
-    const std::string s = " 42.75";
-    const double val = std::atof(s.c_str());
-    EXPECT_FLOAT_EQ(val, 42.75);
-}
-
-TEST(OPTIONALTEST, ATOF_NO_NUMBER)
+TEST(AtofTest, AtofNoNumber)
 {
     const std::string s = "abc";
     const double val = std::atof(s.c_str());
     EXPECT_FLOAT_EQ(val, 0.0);
 }
 
-TEST(OPTIONALTEST, ATOF_TRUNCATE)
+TEST(AtofTest, AtofTruncated)
 {
     const std::string s = "3,14";
     const double val = std::atof(s.c_str());
     EXPECT_FLOAT_EQ(val, 3.0);
 }
 
-TEST(OPTIONALTEST, STRTOD)
+TEST(AtofTest, atofLeadingWhitespace)
+{
+    const std::string s = " 42.75";
+    const double val = std::atof(s.c_str());
+    EXPECT_FLOAT_EQ(val, 42.75);
+}
+
+
+
+
+TEST(Strtod, Strtod)
 {
     const std::string s = "3.14";
     char * endptr = nullptr;
@@ -44,7 +46,7 @@ TEST(OPTIONALTEST, STRTOD)
     EXPECT_STREQ(endptr, "");
 }
 
-TEST(OPTIONALTEST, STRTOF)
+TEST(Strtod, Strtof)
 {
     const std::string s = "3.14";
     char * endptr = nullptr;
@@ -53,7 +55,7 @@ TEST(OPTIONALTEST, STRTOF)
     EXPECT_STREQ(endptr, "");
 }
 
-TEST(OPTIONALTEST, STRTOD_LEADING_WS)
+TEST(Strtod, StrtodLeadinWhitespace)
 {
     const std::string s = " 3.14";
     char * endptr = nullptr;
@@ -62,7 +64,7 @@ TEST(OPTIONALTEST, STRTOD_LEADING_WS)
     EXPECT_STREQ(endptr, "");
 }
 
-TEST(OPTIONALTEST, STRTOD_TRUNCATE)
+TEST(Strtod, StrtodTruncate)
 {
     const std::string s = "3,14";
     char * endptr = nullptr;
@@ -72,23 +74,25 @@ TEST(OPTIONALTEST, STRTOD_TRUNCATE)
 
 }
 
-TEST(OPTIONALTEST, STRTOD_INVALID)
+TEST(Strtod, StrtodNoNumber)
 {
     const std::string s = "abc";
     char * endptr = nullptr;
     const double val = std::strtod(s.c_str(), &endptr);
-    EXPECT_STREQ(endptr, "abc");
+    EXPECT_STREQ(endptr, s.c_str());
 }
-TEST(OPTIONALTEST, STRTOD_HUGE_VAL)
+
+TEST(Strtod, StrtodHugeVal)
 {
     const std::string s = "1e500";
     errno = 0;
     char * endptr = nullptr;
     std::strtod(s.c_str(), &endptr);
     EXPECT_EQ(errno, ERANGE);
+    EXPECT_STREQ(endptr, "");
 }
 
-TEST(OPTIONALTEST, FROMCHARS)
+TEST(FromChars, FromChars)
 {
     const std::string s = "3,14";
     double result{};
@@ -97,16 +101,27 @@ TEST(OPTIONALTEST, FROMCHARS)
     EXPECT_FLOAT_EQ(result, 3.0);
 }
 
-TEST(OPTIONALTEST, FROMCHARS_INVALID)
+TEST(FromChars, FromCharsNoNumber)
 {
-    const std::string s = "abs";
+    const std::string s = "abc";
     double result{};
     auto [ptr, ec]  = std::from_chars(s.data(), s.data() + s.size(), result);
     EXPECT_TRUE(ec == std::errc::invalid_argument);
     EXPECT_FLOAT_EQ(result, 0.0);
 
 }
+TEST(OptionalTest, OptionalTestValid)
+{
+    const std::optional<double> result = 42.0;
+    EXPECT_TRUE(result);
+    EXPECT_FLOAT_EQ(result.value(), 42.0);
+}
 
+TEST(OptionalTest, OptionalTestInvalid)
+{
+    const std::optional<double> result = std::nullopt;
+    EXPECT_FALSE(result);
+}
 static std::optional<double> to_double(std::string_view s) {
     double value{};
     auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), value);
@@ -115,7 +130,7 @@ static std::optional<double> to_double(std::string_view s) {
     return value;
 }
 
-TEST(OPTIONALTEST, FROMCHARS_WITH_OPTIONAL)
+TEST(OptionalTest, FromcharsWithOptional)
 {
     const std::string s = "3.14";
     const auto result  = to_double(s);
@@ -123,7 +138,7 @@ TEST(OPTIONALTEST, FROMCHARS_WITH_OPTIONAL)
     EXPECT_FLOAT_EQ(result.value(), 3.14);
 }
 
-TEST(OPTIONALTEST, FROMCHARS_WITH_OPTIONAL_INVALID)
+TEST(OptionalTest, FromcharsWithOptionalInvalid)
 {
     const std::string s = "abc";
     const auto result  = to_double(s);
@@ -136,10 +151,11 @@ std::expected<int, std::string> divide(const int dividend, const int divisor)
     }
     return dividend / divisor;
 }
-TEST(OPTIONALTEST, ExpectedTest)
+TEST(ExpectedTest, ExpectedTest)
 {
     const auto result = divide(10, 2);
     EXPECT_EQ(5, result.value());
     const auto result2 = divide(10, 0);
     EXPECT_EQ(result2, std::unexpected("Division by zero is not allowed."));
 }
+
