@@ -94,6 +94,14 @@ TEST(Strtod, StrtodHugeVal)
     EXPECT_STREQ(endptr, "");
 }
 
+
+TEST(Stod, Stod)
+{
+    const std::string s = "3.14";
+    const double val = std::stod(s);
+    EXPECT_FLOAT_EQ(val, 3.14);
+}
+
 TEST(FromChars, FromChars)
 {
     const std::string s = "3.14";
